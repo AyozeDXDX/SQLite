@@ -4,6 +4,8 @@ def crear_tablas():
     try:
         con = conectar_bd()
         cursor = con.cursor()
+        # Habilitar las restricciones de clave foránea
+        cursor.execute('PRAGMA foreign_keys = ON')
         # Tabla Clientes        
         cursor.execute('''CREATE TABLE IF NOT EXISTS Clientes(
                 dni_cif VARCHAR(9) PRIMARY KEY NOT NULL,

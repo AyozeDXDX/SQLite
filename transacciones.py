@@ -1,8 +1,6 @@
 import sqlite3
 from crear_bd import conectar_bd # Asume que conectar_bd() devuelve una conexión a 'Empresas.db'
 
-# Se elimina la clase DataValidationError
-
 def registrar_proyecto(titulo, descripcion, fecha_inicio, fecha_fin, presupuesto, id_cliente, id_jefe_proyecto, empleados_asignados):
     """
     Procedimiento 1: Registra un nuevo proyecto y asigna empleados en una transacción.
@@ -12,27 +10,6 @@ def registrar_proyecto(titulo, descripcion, fecha_inicio, fecha_fin, presupuesto
     try:
         con = conectar_bd()
         cursor = con.cursor()
-
-        # 1. Validar existencia de Cliente
-        cursor.execute("SELECT 1 FROM Clientes WHERE dni_cif = ?", (id_cliente,))
-        if cursor.fetchone() is None:
-            # En lugar de lanzar una excepción, imprimimos el error y retornamos,
-            # lo que evitará el COMMIT y hará que el 'finally' cierre la conexión.
-            print(f"Error: El cliente con DNI/CIF '{id_cliente}' no existe.")
-            return # Evita continuar con las inserciones
-
-        # 2. Validar existencia del Jefe de Proyecto
-        cursor.execute("SELECT 1 FROM Empleados WHERE DNI = ?", (id_jefe_proyecto,))
-        if cursor.fetchone() is None:
-            print(f"Error: El jefe de proyecto con DNI '{id_jefe_proyecto}' no existe.")
-            return
-
-        # 3. Validar existencia de todos los Empleados Asignados
-        for dni_empleado in empleados_asignados:
-            cursor.execute("SELECT 1 FROM Empleados WHERE DNI = ?", (dni_empleado,))
-            if cursor.fetchone() is None:
-                print(f"Error: El empleado con DNI '{dni_empleado}' no existe para la asignación.")
-                return # Si un empleado falla, se detiene y no se hace nada
 
         # --- Inserción del Proyecto ---
         cursor.execute("""
@@ -73,13 +50,6 @@ def eliminar_proyecto(id_proyecto):
     try:
         con = conectar_bd()
         cursor = con.cursor()
-
-        # 1. Verificar si el proyecto existe
-        cursor.execute("SELECT 1 FROM Proyectos WHERE id_proyecto = ?", (id_proyecto,))
-        if cursor.fetchone() is None:
-            # Si el proyecto no existe, simplemente mostramos el error y terminamos
-            print(f"Error: El proyecto con ID '{id_proyecto}' no existe.")
-            return
         
         # --- Eliminación de Asignaciones ---
         cursor.execute("DELETE FROM empleados_proyecto WHERE id_proyecto = ?", (id_proyecto,))
@@ -110,18 +80,6 @@ def transferir_proyecto(id_proyecto, nuevo_id_cliente):
     try:
         con = conectar_bd()
         cursor = con.cursor()
-        
-        # 1. Verificar si el proyecto existe
-        cursor.execute("SELECT 1 FROM Proyectos WHERE id_proyecto = ?", (id_proyecto,))
-        if cursor.fetchone() is None:
-            print(f"Error: El proyecto con ID '{id_proyecto}' no existe.")
-            return
-
-        # 2. Verificar si el nuevo cliente existe
-        cursor.execute("SELECT 1 FROM Clientes WHERE dni_cif = ?", (nuevo_id_cliente,))
-        if cursor.fetchone() is None:
-            print(f"Error: El nuevo cliente con DNI/CIF '{nuevo_id_cliente}' no existe.")
-            return
 
         # --- Actualización del Proyecto ---
         cursor.execute("""
