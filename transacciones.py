@@ -142,3 +142,5 @@ def transferir_proyecto(id_proyecto, nuevo_id_cliente):
     finally:
         if con:
             con.close()
+if __name__ == "__main__":
+    pass # sustituir con las pruebas que se deseen realizar

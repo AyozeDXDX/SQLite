@@ -246,3 +246,5 @@ def eliminar_empleado_de_proyecto(id_empleado, id_proyecto):
     finally:
         if con:
             con.close()
+if __name__ == "__main__":
+    pass # sustituir con las pruebas que se deseen realizar
